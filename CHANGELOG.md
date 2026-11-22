@@ -1475,6 +1475,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`bd jira sync` and `bd jira push` keep a Jira issue's parent in step with
+  beads** ([#8567](https://github.com/gastownhall/beads/issues/8567)).
+  Subtrees used to land flat in Jira. Pull now imports Jira's `parent` as a
+  parent-child dependency, and a parent moved in Jira replaces the bead's
+  parent edge instead of adding a second one (a parent removed in Jira is not
+  cleared in beads). Push sends `parent` when it creates an issue whose parent
+  is already linked, then fills in a missing Jira parent, including for a
+  child created before its parent in the same run. A Jira parent that differs
+  from beads is left alone and reported in one warning; `--prefer-local`
+  replaces it and `--prefer-jira` skips the parent pass. A parent Jira cannot
+  take (an issue-type hierarchy it does not allow, or several parent-child
+  edges) no longer drops the issue: it is created without a parent, with a
+  warning, and the link is skipped without counting as an error. If Jira
+  rejects a create over the parent (HTTP 400) the create is retried once
+  without it. Parent sync needs Jira Cloud (`jira.api_version` 3); Jira Server
+  and Data Center, where an epic's children use Epic Link, are unchanged.
+  Imported parents change what `bd ready` and the blocked views show.
+
 - **Refusals before a schema migration no longer promise that reads keep
   working** ([#8571](https://github.com/gastownhall/beads/pull/8571)). Coming
   from bd 1.3.x, every issue read needs `arrival_seq` (migration 0073), so
